@@ -1,0 +1,116 @@
+{% macro post_button(url, label) -%}
+  <form method="post" action="{{ url }}" style="display:inline">
+    <button type="submit">{{ label }}</button>
+  </form>
+{%- endmacro %}
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Weather</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      max-width: 640px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      color: #222;
+    }
+
+    h2 {
+      margin-top: 2rem;
+      font-size: 1.1rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 0.5rem;
+    }
+
+    th, td {
+      padding: 0.5rem 0.75rem;
+      text-align: left;
+      border-bottom: 1px solid #ddd;
+    }
+
+    th {
+      background: #f5f5f5;
+      font-weight: 600;
+    }
+
+    tbody tr:hover {
+      background: #fafafa;
+    }
+
+    .num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .muted {
+      color: #888;
+    }
+
+    button {
+      padding: 0.35rem 0.7rem;
+      border: 1px solid #bbb;
+      background: #fff;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #f0f0f0;
+    }
+  </style>
+</head>
+<body>
+  <h1>Weather Info</h1>
+
+  <h2>Active cities</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>City</th>
+        <th class="num">Temperature</th>
+        <th>Updated</th>
+        <th>{{ post_button("/refresh", "Update all") }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for city in active_cities %}
+      <tr>
+        <td>{{ city.name }}</td>
+        <td class="num">
+          {% if city.temperature is not none %}{{ "%.1f"|format(city.temperature) }} °C{% else %}—{% endif %}
+        </td>
+        <td class="muted" title="{{ city.updated_at.strftime('%Y-%m-%d %H:%M:%S UTC') if city.updated_at else '' }}">
+          {{ city.updated_at|ago }}
+        </td>
+        <td>{{ post_button("/cities/%d/deactivate"|format(city.id), "Disable") }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="4" class="muted">No active cities — enable any city below</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h2>Other cities</h2>
+  <table>
+    <tbody>
+      {% for city in inactive_cities %}
+      <tr>
+        <td>{{ city.name }}</td>
+        <td class="muted">
+          {% if city.temperature is not none %}{{ "%.1f"|format(city.temperature) }} °C, {{ city.updated_at|ago }}{% endif %}
+        </td>
+        <td>{{ post_button("/cities/%d/activate"|format(city.id), "Enable") }}</td>
+      </tr>
+      {% else %}
+      <tr><td class="muted">All cities are active</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</body>
+</html>

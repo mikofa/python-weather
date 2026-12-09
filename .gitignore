@@ -1,0 +1,7 @@
+venv/
+__pycache__/
+*.pyc
+weather.db
+.env
+.idea/
+.vscode/
